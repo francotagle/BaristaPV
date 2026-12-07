@@ -110,3 +110,12 @@
         drop-shadow(0 0 10px rgba(255, 255, 255, 0.4))
         drop-shadow(0 0 26px rgba(255, 255, 255, 0.22));
 }
+
+
+/* Selector de estación con el acento verde de Babilonia */
+.login-babilonia .estacion-tab.active {
+
+    background: var(--acento);
+
+    color: white;
+}

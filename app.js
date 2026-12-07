@@ -103,6 +103,42 @@ const logoutBtn = document.getElementById("logout-btn");
 
 
 // ========================================
+// ESTACIÓN (Barra o Cocina) EN EL LOGIN
+// El cargo de la cuenta (perfiles.rol) es lo que manda:
+// si no coincide con la estación elegida, no entra.
+// ========================================
+
+let estacionElegida = "barra";
+
+document.querySelectorAll(".estacion-tab").forEach(function(boton) {
+
+    boton.addEventListener("click", function() {
+
+        estacionElegida = boton.dataset.estacion;
+
+        document.querySelectorAll(".estacion-tab").forEach(function(b) {
+
+            b.classList.toggle("active", b === boton);
+
+        });
+    });
+});
+
+function cargoCorrespondeAEstacion(rol) {
+
+    // Master y admin pueden entrar por cualquier estación
+    if (rol === "master" || rol === "admin") {
+
+        return true;
+    }
+
+    const sufijo = barActual() === "babilonia" ? "_babilonia" : "";
+
+    return rol === estacionElegida + sufijo;
+}
+
+
+// ========================================
 // LOGIN
 // ========================================
 
@@ -146,6 +182,18 @@ if (loginForm) {
                     ? "No se pudo verificar tu cargo. Intenta de nuevo."
                     : "Tu cuenta aún no tiene un cargo asignado. " +
                       "Pídele al encargado principal que te lo asigne.";
+
+            return;
+        }
+
+        if (!cargoCorrespondeAEstacion(cargo.rol)) {
+
+            await supabaseClient.auth.signOut();
+
+            mensaje.textContent =
+                "Esta cuenta no tiene cargo de " +
+                (estacionElegida === "cocina" ? "Cocina" : "Barra") +
+                " en este bar. Entra por el login que le corresponde.";
 
             return;
         }

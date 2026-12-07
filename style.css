@@ -5326,3 +5326,53 @@ td.cambio-antiguo {
         -webkit-user-select: none;
     }
 }
+
+
+/* ========================================
+   SELECTOR DE ESTACIÓN (Barra / Cocina) EN EL LOGIN
+======================================== */
+
+.estacion-tabs {
+
+    display: flex;
+
+    gap: 6px;
+
+    margin-bottom: 14px;
+
+    background: #101010;
+
+    border: 1px solid var(--borde);
+
+    border-radius: 8px;
+
+    padding: 4px;
+}
+
+
+.estacion-tab {
+
+    flex: 1;
+
+    padding: 9px 10px;
+
+    background: transparent;
+
+    color: var(--texto-secundario);
+
+    border-radius: 6px;
+
+    font-size: 14px;
+
+    font-weight: 600;
+
+    cursor: pointer;
+}
+
+
+.estacion-tab.active {
+
+    background: var(--rojo);
+
+    color: white;
+}
