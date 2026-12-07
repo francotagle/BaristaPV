@@ -983,6 +983,25 @@ async function cargarCategorias() {
     }
 
 
+    // Un bar sin categorías (ej. Babilonia): crear las básicas
+    if (!data.length) {
+
+        const { error: errorCrear } =
+            await supabaseClient
+                .from("categorias")
+                .insert([
+                    { nombre: "Latas", activo: true },
+                    { nombre: "Botellas", activo: true }
+                ]);
+
+        if (!errorCrear) {
+
+            return cargarCategorias();
+        }
+
+        console.error("No se pudieron crear categorías:", errorCrear);
+    }
+
     select.innerHTML = `
         <option value="">
             Seleccionar categoría
@@ -1145,7 +1164,10 @@ if (productoForm) {
 
                 unidad: unidad,
 
-                stock_actual: stock,
+                stock_actual: esProductoEntero(
+                    (document.getElementById("producto-categoria").selectedOptions[0] || {}).textContent,
+                    unidad
+                ) ? Math.round(stock) : stock,
 
                 stock_minimo: minimo,
 
@@ -1576,7 +1598,7 @@ async function cargarProductos() {
             </td>
 
             <td class="${claseStock}">
-                ${producto.stock_actual}
+                ${stockMostrado(producto)}
             </td>
 
             <td>
@@ -1729,7 +1751,7 @@ async function cargarPrioridad() {
             </td>
 
             <td class="${claseStock}">
-                ${producto.stock_actual}
+                ${stockMostrado(producto)}
             </td>
 
         `;
@@ -2202,11 +2224,34 @@ function redondearStock(n) {
 }
 
 
+// Las latas se cuentan por unidad: siempre números enteros
+function stockMostrado(producto) {
+
+    const cat = producto.categorias ? producto.categorias.nombre : "";
+
+    return esProductoEntero(cat, producto.unidad)
+        ? Math.round(Number(producto.stock_actual) || 0)
+        : producto.stock_actual;
+}
+
+
+function esProductoEntero(categoria, unidad) {
+
+    return /lata/i.test(String(categoria || "") + " " + String(unidad || ""));
+}
+
+
 function crearTarjetaProductoMovil(producto, categoria, cambioTexto, cambioClase) {
 
     const id = String(producto.id);
 
-    const original = Number(producto.stock_actual) || 0;
+    const entero = esProductoEntero(categoria, producto.unidad);
+
+    const paso = entero ? 1 : PASO_STOCK_MOVIL;
+
+    const redondear = entero ? Math.round : redondearStock;
+
+    const original = redondear(Number(producto.stock_actual) || 0);
 
     const minimo = Number(producto.stock_minimo) || 0;
 
@@ -2297,7 +2342,7 @@ function crearTarjetaProductoMovil(producto, categoria, cambioTexto, cambioClase
 
         const est = estadoStockMovil(v, minimo);
 
-        tarjeta.querySelector(".pm-numero").textContent = String(redondearStock(v));
+        tarjeta.querySelector(".pm-numero").textContent = String(redondear(v));
 
         const pill = tarjeta.querySelector(".pm-pill");
 
@@ -2317,7 +2362,7 @@ function crearTarjetaProductoMovil(producto, categoria, cambioTexto, cambioClase
                 ? cambiosStockMovil[id]
                 : original;
 
-        const nuevo = Math.max(0, redondearStock(actual + delta));
+        const nuevo = Math.max(0, redondear(actual + delta));
 
         if (nuevo === original) {
 
@@ -2389,9 +2434,9 @@ function crearTarjetaProductoMovil(producto, categoria, cambioTexto, cambioClase
         });
     }
 
-    conRepeticion(menos, -PASO_STOCK_MOVIL);
+    conRepeticion(menos, -paso);
 
-    conRepeticion(mas, PASO_STOCK_MOVIL);
+    conRepeticion(mas, paso);
 
     // Tocar el número abre el producto para escribir una cantidad exacta
     centro.addEventListener("click", function() {
@@ -2951,7 +2996,10 @@ async function editarProducto(id) {
 
     document.getElementById(
         "producto-stock"
-    ).value = data.stock_actual;
+    ).value = esProductoEntero(
+        data.categorias ? data.categorias.nombre : "",
+        data.unidad
+    ) ? Math.round(Number(data.stock_actual) || 0) : data.stock_actual;
 
 
     document.getElementById(
