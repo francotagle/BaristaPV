@@ -337,6 +337,34 @@ function esSoloStock() {
 }
 
 
+// Cocina: la estación del formulario queda fija en Cocina y el ejemplo
+// del nombre cambia; para los demás cargos no cambia nada
+function ajustarFormularioProducto() {
+
+    const selectorEstacion = document.getElementById("producto-estacion");
+    const campoNombre = document.getElementById("producto-nombre");
+
+    const esCocina = estacionDelCargo() === "cocina";
+
+    if (selectorEstacion) {
+
+        if (esCocina) {
+
+            selectorEstacion.value = "cocina";
+        }
+
+        selectorEstacion.disabled = esCocina;
+    }
+
+    if (campoNombre) {
+
+        campoNombre.placeholder = esCocina
+            ? "Ej: Pan"
+            : "Ej: Pisco Mistral";
+    }
+}
+
+
 // Solo cocina puede crear productos (siempre en su estación)
 function puedeCrearProductos() {
 
@@ -1057,6 +1085,8 @@ if (btnNuevoProducto) {
         async function() {
 
             productoForm.reset();
+
+            ajustarFormularioProducto();
 
             document.getElementById(
                 "producto-ultimo-cambio"
@@ -3198,6 +3228,8 @@ async function editarProducto(id) {
     document.getElementById(
         "producto-estacion"
     ).value = data.estacion || "";
+
+    ajustarFormularioProducto();
 
 
     document.getElementById(
