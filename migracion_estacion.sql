@@ -30,3 +30,8 @@ create policy "autenticados pueden crear categorias" on public.categorias
   for insert
   to authenticated
   with check (true);
+
+-- Cocina puede crear productos de su estación (APLICADO como "cocina_puede_crear_productos").
+-- Antes, el trigger limitar_productos_por_cargo bloqueaba todo INSERT para cargos de cocina y barra.
+-- Ahora: cocina crea solo con estacion = 'cocina'; barra no crea; nadie borra;
+-- los cargos restringidos solo modifican stock_actual.
