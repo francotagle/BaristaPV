@@ -710,6 +710,8 @@ async function iniciarPermisos(usuario) {
 
     rolUsuario = cargo.rol;
 
+    document.dispatchEvent(new Event("cargo-listo"));
+
     aplicarMarca();
 
     aplicarPermisos();

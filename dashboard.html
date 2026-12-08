@@ -2319,17 +2319,27 @@
                             : '0px';
                 });
 
-                (async function poblarSubmenuProductos() {
+                async function poblarSubmenuProductos() {
 
                     var nombres = [];
 
                     try {
 
-                        var resultado = await supabaseClient
+                        // Cocina y barra solo ven las categorías de su estación
+                        var consultaCat = supabaseClient
                             .from('categorias')
                             .select('nombre')
-                            .eq('activo', true)
-                            .order('nombre');
+                            .eq('activo', true);
+
+                        var estacionMenu = (typeof esRestringido === 'function' && esRestringido())
+                            ? estacionDelCargo()
+                            : null;
+
+                        if (estacionMenu) {
+                            consultaCat = consultaCat.eq('estacion', estacionMenu);
+                        }
+
+                        var resultado = await consultaCat.order('nombre');
 
                         if (!resultado.error && resultado.data) {
                             nombres = resultado.data.map(function (c) {
@@ -2341,7 +2351,7 @@
                         console.error('Error cargando categorías del menú:', err);
                     }
 
-                    if (nombres.length === 0) {
+                    if (nombres.length === 0 && !(typeof esRestringido === 'function' && esRestringido())) {
                         nombres = ['Cafetería', 'Destilados', 'Bebidas', 'Frutería'];
                     }
 
@@ -2372,7 +2382,10 @@
                         submenuProductos.appendChild(boton);
                     });
 
-                })();
+                }
+
+                // Se llena cuando ya se conoce el cargo del usuario
+                document.addEventListener('cargo-listo', poblarSubmenuProductos);
             }
 
 
