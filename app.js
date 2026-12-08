@@ -337,6 +337,14 @@ function esSoloStock() {
 }
 
 
+// Filtro de estación para lecturas: cocina y barra ven solo lo suyo;
+// master y admin ven todo (null)
+function filtroEstacionLectura() {
+
+    return esRestringido() ? estacionDelCargo() : null;
+}
+
+
 // Cocina: la estación del formulario queda fija en Cocina y el ejemplo
 // del nombre cambia; para los demás cargos no cambia nada
 function ajustarFormularioProducto() {
@@ -2948,6 +2956,7 @@ function refrescarPizarrasInicio() {
             const { data, error } = await supabaseClient
                 .from(d.tabla)
                 .select("nombre")
+                .in("estacion", filtroEstacionLectura() ? [filtroEstacionLectura()] : ["barra", "cocina"])
                 .order("created_at", { ascending: false })
                 .limit(50);
 
@@ -3897,13 +3906,22 @@ async function actualizarResumen() {
     }
 
 
-    const { data: productos, error: errorProductos } =
-        await supabaseClient
+    let consultaResumen =
+        supabaseClient
             .from("productos")
             .select(
                 "id, stock_actual, stock_minimo"
             )
             .eq("activo", true);
+
+    if (filtroEstacionLectura()) {
+
+        consultaResumen =
+            consultaResumen.eq("estacion", filtroEstacionLectura());
+    }
+
+    const { data: productos, error: errorProductos } =
+        await consultaResumen;
 
 
     if (!errorProductos && productos) {
@@ -4867,12 +4885,20 @@ async function cargarReportes() {
     `;
 
 
-    const { data, error } =
-        await supabaseClient
+    let consultaReporte =
+        supabaseClient
             .from("productos")
             .select("id, nombre, stock_actual, stock_minimo")
-            .eq("activo", true)
-            .order("nombre");
+            .eq("activo", true);
+
+    if (filtroEstacionLectura()) {
+
+        consultaReporte =
+            consultaReporte.eq("estacion", filtroEstacionLectura());
+    }
+
+    const { data, error } =
+        await consultaReporte.order("nombre");
 
     if (error) {
 
@@ -5329,6 +5355,7 @@ async function cargar86() {
         await supabaseClient
             .from("ochenta_y_seis")
             .select("id, nombre, created_at")
+            .in("estacion", filtroEstacionLectura() ? [filtroEstacionLectura()] : ["barra", "cocina"])
             .order("created_at", { ascending: false });
 
 
@@ -5469,7 +5496,7 @@ if (form86) {
             const { error } =
                 await supabaseClient
                     .from("ochenta_y_seis")
-                    .insert({ nombre: nombre });
+                    .insert({ nombre: nombre, estacion: estacionDelCargo() || "barra" });
 
 
             if (error) {
@@ -5544,6 +5571,7 @@ async function cargar101() {
         await supabaseClient
             .from("ciento_uno")
             .select("id, nombre, created_at")
+            .in("estacion", filtroEstacionLectura() ? [filtroEstacionLectura()] : ["barra", "cocina"])
             .order("created_at", { ascending: false });
 
 
@@ -5684,7 +5712,7 @@ if (form101) {
             const { error } =
                 await supabaseClient
                     .from("ciento_uno")
-                    .insert({ nombre: nombre });
+                    .insert({ nombre: nombre, estacion: estacionDelCargo() || "barra" });
 
 
             if (error) {

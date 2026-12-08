@@ -44,3 +44,10 @@ create policy "autenticados pueden crear categorias" on public.categorias
 -- Recetario: cocina edita recetas y fotos (APLICADO como "cocina_edita_recetario_fotos").
 -- Datos: categorías existentes sin estación pasan a barra; productos de esas
 -- categorías pasan a barra.
+
+-- Pizarras 86 y 101 por estación (APLICADO como "estacion_pizarras_86_101").
+-- Las entradas existentes quedan como barra; cocina agrega con estacion = 'cocina'.
+alter table public.ochenta_y_seis add column if not exists estacion text not null default 'barra'
+  check (estacion in ('barra', 'cocina'));
+alter table public.ciento_uno add column if not exists estacion text not null default 'barra'
+  check (estacion in ('barra', 'cocina'));
