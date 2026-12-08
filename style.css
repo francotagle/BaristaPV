@@ -5383,3 +5383,9 @@ body.cargo-restringido #producto-estacion {
 
     display: none;
 }
+
+/* Solo cocina (y admin) crean categorías desde el formulario */
+#modal-producto.solo-stock #btn-nueva-categoria {
+
+    display: none;
+}

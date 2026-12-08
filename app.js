@@ -260,6 +260,59 @@ function esRestringido() {
 }
 
 
+// Crear una categoría nueva en la estación de quien la crea
+const btnNuevaCategoria =
+    document.getElementById("btn-nueva-categoria");
+
+if (btnNuevaCategoria) {
+
+    btnNuevaCategoria.addEventListener("click", async function() {
+
+        const nombre = (
+            window.prompt("Nombre de la nueva categoría:") || ""
+        ).trim();
+
+        if (!nombre) return;
+
+        const estacionNueva =
+            esRestringido()
+                ? estacionDelCargo()
+                : document.getElementById("producto-estacion").value || null;
+
+        if (!estacionNueva) {
+
+            window.alert("Primero elige Barra o Cocina en Estación.");
+
+            return;
+        }
+
+        const { data, error } =
+            await supabaseClient
+                .from("categorias")
+                .insert([{
+                    nombre: nombre,
+                    activo: true,
+                    estacion: estacionNueva
+                }])
+                .select("id")
+                .single();
+
+        if (error || !data) {
+
+            console.error("Error creando categoría:", error);
+
+            window.alert("No se pudo crear la categoría.");
+
+            return;
+        }
+
+        await cargarCategorias();
+
+        document.getElementById("producto-categoria").value = data.id;
+    });
+}
+
+
 // Al cambiar la estación del formulario, mostrar sus categorías
 const selectorEstacionProducto =
     document.getElementById("producto-estacion");
