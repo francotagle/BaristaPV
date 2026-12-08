@@ -260,6 +260,21 @@ function esRestringido() {
 }
 
 
+// Estación del cargo: "cocina" o "barra" (null si no es restringido)
+function estacionDelCargo() {
+
+    if (rolUsuario === "cocina" || rolUsuario === "cocina_babilonia") {
+        return "cocina";
+    }
+
+    if (rolUsuario === "barra" || rolUsuario === "barra_babilonia") {
+        return "barra";
+    }
+
+    return null;
+}
+
+
 function puedeVerCostos() {
 
     return (
@@ -1201,6 +1216,11 @@ if (productoForm) {
             }
 
 
+            const estacion =
+                document.getElementById(
+                    "producto-estacion"
+                ).value;
+
             const producto = {
 
                 nombre: nombre,
@@ -1220,6 +1240,8 @@ if (productoForm) {
                 stock_minimo: minimo,
 
                 codigo_barras: codigo || null,
+
+                estacion: estacion || null,
 
                 activo: true
             };
@@ -1441,8 +1463,11 @@ async function cargarProductos() {
     `;
 
 
-    const { data, error } =
-        await supabaseClient
+    const estacionFiltro =
+        esRestringido() ? estacionDelCargo() : null;
+
+    let consultaProductos =
+        supabaseClient
             .from("productos")
             .select(`
                 id,
@@ -1456,12 +1481,21 @@ async function cargarProductos() {
                 ultima_modificacion,
                 modificado_por,
                 codigo_barras,
+                estacion,
                 categorias (
                     nombre
                 )
             `)
-            .eq("activo", true)
-            .order("nombre");
+            .eq("activo", true);
+
+    if (estacionFiltro) {
+
+        consultaProductos =
+            consultaProductos.eq("estacion", estacionFiltro);
+    }
+
+    const { data, error } =
+        await consultaProductos.order("nombre");
 
 
     if (error) {
@@ -3038,6 +3072,11 @@ async function editarProducto(id) {
 
 
     document.getElementById(
+        "producto-estacion"
+    ).value = data.estacion || "";
+
+
+    document.getElementById(
         "producto-unidad"
     ).value = data.unidad;
 
@@ -3188,13 +3227,26 @@ async function cargarProductosParaEntrada() {
         document.getElementById("ingreso-productos-lista");
     if (!datalist) return;
 
+    const estacionEntrada =
+        esRestringido() ? estacionDelCargo() : null;
+
+    let consultaEntrada =
+        supabaseClient
+            .from("productos")
+            .select("id, nombre, unidad, stock_actual")
+            .eq("activo", true);
+
+    if (estacionEntrada) {
+
+        consultaEntrada =
+            consultaEntrada.eq("estacion", estacionEntrada);
+    }
+
+    consultaEntrada = consultaEntrada.order("nombre");
+
     const [respuestaProductos, respuestaUsuario] =
         await Promise.all([
-            supabaseClient
-                .from("productos")
-                .select("id, nombre, unidad, stock_actual")
-                .eq("activo", true)
-                .order("nombre"),
+            consultaEntrada,
             supabaseClient.auth.getUser()
         ]);
 
