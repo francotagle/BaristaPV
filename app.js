@@ -1041,12 +1041,23 @@ async function cargarCategorias() {
     if (!select) return;
 
 
-    const { data, error } =
-        await supabaseClient
+    const estacionCategorias =
+        esRestringido() ? estacionDelCargo() : null;
+
+    let consultaCategorias =
+        supabaseClient
             .from("categorias")
             .select("id, nombre")
-            .eq("activo", true)
-            .order("nombre");
+            .eq("activo", true);
+
+    if (estacionCategorias) {
+
+        consultaCategorias =
+            consultaCategorias.eq("estacion", estacionCategorias);
+    }
+
+    const { data, error } =
+        await consultaCategorias.order("nombre");
 
 
     if (error) {
@@ -1060,16 +1071,26 @@ async function cargarCategorias() {
     }
 
 
-    // Un bar sin categorías (ej. Babilonia): crear las básicas
+    // Sin categorías para esta estación: crear las básicas
     if (!data.length) {
+
+        const esCocina = estacionCategorias === "cocina";
+
+        const nombresSemilla = esCocina
+            ? ["Carnes", "Verduras y frutas", "Lácteos", "Abarrotes", "Panadería"]
+            : ["Latas", "Botellas"];
 
         const { error: errorCrear } =
             await supabaseClient
                 .from("categorias")
-                .insert([
-                    { nombre: "Latas", activo: true },
-                    { nombre: "Botellas", activo: true }
-                ]);
+                .insert(nombresSemilla.map(function(nombre) {
+
+                    return {
+                        nombre: nombre,
+                        activo: true,
+                        estacion: esCocina ? "cocina" : "barra"
+                    };
+                }));
 
         if (!errorCrear) {
 
