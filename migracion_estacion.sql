@@ -40,3 +40,7 @@ create policy "autenticados pueden crear categorias" on public.categorias
 -- (APLICADO como "cocina_permisos_completos_menos_usuarios"):
 -- costos y recetas para cocina; productos solo de su estación;
 -- admin ve la lista de usuarios; master y admin asignan cargos.
+
+-- Recetario: cocina edita recetas y fotos (APLICADO como "cocina_edita_recetario_fotos").
+-- Datos: categorías existentes sin estación pasan a barra; productos de esas
+-- categorías pasan a barra.

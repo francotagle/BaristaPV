@@ -753,7 +753,12 @@ let RECETARIO_TOTAL_PAGINAS = 2;
 
 function puedeEditarCarta() {
 
-    return rolUsuario === "master" || rolUsuario === "admin";
+    return (
+        rolUsuario === "master" ||
+        rolUsuario === "admin" ||
+        rolUsuario === "cocina" ||
+        rolUsuario === "cocina_babilonia"
+    );
 }
 
 function marcaCarta() {
@@ -1377,7 +1382,7 @@ function cerrarRecetario() {
 
 
 // ========================================
-// EDITOR DE LA CARTA (solo master y admin)
+// EDITOR DE LA CARTA (master, admin y cocina)
 // ========================================
 
 let recetaEditando = null;
