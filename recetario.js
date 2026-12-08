@@ -793,9 +793,17 @@ async function cargarRecetas() {
 
     try {
 
-        const { data, error } = await supabaseClient
+        let consultaRecetas = supabaseClient
             .from("recetas")
-            .select("*")
+            .select("*");
+
+        // Cocina y barra solo ven las recetas de su estación
+        if (filtroEstacionLectura()) {
+
+            consultaRecetas = consultaRecetas.eq("estacion", filtroEstacionLectura());
+        }
+
+        const { data, error } = await consultaRecetas
             .order("orden", { ascending: true })
             .order("id", { ascending: true });
 
@@ -807,7 +815,8 @@ async function cargarRecetas() {
 
         console.error("Error cargando recetas:", err);
 
-        lista = barActual() === "barista"
+        // La carta de ejemplo es de barra: cocina no la ve
+        lista = barActual() === "barista" && estacionDelCargo() !== "cocina"
             ? RECETARIO_ESTATICO.map(function(r, i) {
                 return Object.assign({ id: null, orden: i + 1 }, r);
             })
@@ -1719,6 +1728,9 @@ async function guardarReceta(e) {
                 .eq("id", recetaEditando.id));
 
         } else {
+
+            // La receta nueva queda en la estación de quien la crea
+            datos.estacion = estacionDelCargo() || "barra";
 
             datos.orden = RECETAS.reduce(function(m, r) {
                 return Math.max(m, Number(r.orden) || 0);

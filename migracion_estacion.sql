@@ -51,3 +51,7 @@ alter table public.ochenta_y_seis add column if not exists estacion text not nul
   check (estacion in ('barra', 'cocina'));
 alter table public.ciento_uno add column if not exists estacion text not null default 'barra'
   check (estacion in ('barra', 'cocina'));
+
+-- Recetas por estación (APLICADO como "estacion_recetas"): existentes quedan como barra.
+alter table public.recetas add column if not exists estacion text not null default 'barra'
+  check (estacion in ('barra', 'cocina'));
