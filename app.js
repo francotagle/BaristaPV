@@ -260,6 +260,19 @@ function esRestringido() {
 }
 
 
+// Al cambiar la estación del formulario, mostrar sus categorías
+const selectorEstacionProducto =
+    document.getElementById("producto-estacion");
+
+if (selectorEstacionProducto) {
+
+    selectorEstacionProducto.addEventListener("change", function() {
+
+        cargarCategorias();
+    });
+}
+
+
 // Solo cocina puede crear productos (siempre en su estación)
 function puedeCrearProductos() {
 
@@ -1041,8 +1054,13 @@ async function cargarCategorias() {
     if (!select) return;
 
 
+    // Cocina y barra: su estación. Admin/master: la que eligió en el formulario
+    const selectorEstacion = document.getElementById("producto-estacion");
+
     const estacionCategorias =
-        esRestringido() ? estacionDelCargo() : null;
+        esRestringido()
+            ? estacionDelCargo()
+            : (selectorEstacion && selectorEstacion.value) || null;
 
     let consultaCategorias =
         supabaseClient
