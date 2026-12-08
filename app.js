@@ -326,6 +326,17 @@ if (selectorEstacionProducto) {
 }
 
 
+// Solo barra se limita a actualizar stock; cocina tiene permisos completos
+// dentro de su estación (sin la sección de usuarios)
+function esSoloStock() {
+
+    return (
+        rolUsuario === "barra" ||
+        rolUsuario === "barra_babilonia"
+    );
+}
+
+
 // Solo cocina puede crear productos (siempre en su estación)
 function puedeCrearProductos() {
 
@@ -355,7 +366,9 @@ function puedeVerCostos() {
 
     return (
         rolUsuario === "master" ||
-        rolUsuario === "admin"
+        rolUsuario === "admin" ||
+        rolUsuario === "cocina" ||
+        rolUsuario === "cocina_babilonia"
     );
 }
 
@@ -712,7 +725,7 @@ async function iniciarPermisos(usuario) {
     document.body.classList.remove("cargando-rol");
 
     // La carga inicial se hizo antes de saber el cargo: se repite
-    if (!esRestringido()) {
+    if (!esSoloStock()) {
 
         cargarProductos();
 
@@ -777,7 +790,7 @@ function aplicarPermisos() {
     const menuUsuarios =
         document.getElementById("menu-usuarios");
 
-    if (menuUsuarios && esMaster()) {
+    if (menuUsuarios && (esMaster() || rolUsuario === "admin")) {
 
         menuUsuarios.style.display = "";
     }
@@ -800,7 +813,7 @@ function aplicarPermisos() {
         if (cardVenta) cardVenta.style.display = "";
     }
 
-    if (!esRestringido()) return;
+    if (!esSoloStock()) return;
 
 
     // Cocina y barra: Productos (stock actual), Recetario, Reportes y 86 (botón flotante)
@@ -1251,7 +1264,7 @@ if (productoForm) {
                     "producto-codigo"
                 ).value.trim();
 
-            if (esRestringido() && (id || !puedeCrearProductos())) {
+            if (esSoloStock() && (id || !puedeCrearProductos())) {
 
                 if (!id) {
 
@@ -1736,7 +1749,7 @@ async function cargarProductos() {
 
 
         const acciones =
-            esRestringido()
+            esSoloStock()
                 ? `
                 <button
                     class="btn-action btn-edit"
@@ -3248,7 +3261,7 @@ async function editarProducto(id) {
     ).textContent = "";
 
 
-    const restringido = esRestringido();
+    const restringido = esSoloStock();
 
     [
         "producto-nombre",
@@ -3787,7 +3800,7 @@ function actualizarBannerAtencion(stockBajo, agotados) {
 
     if (!banner) return;
 
-    if (stockBajo === 0 || esRestringido()) {
+    if (stockBajo === 0 || esSoloStock()) {
 
         banner.hidden = true;
 

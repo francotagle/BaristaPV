@@ -35,3 +35,8 @@ create policy "autenticados pueden crear categorias" on public.categorias
 -- Antes, el trigger limitar_productos_por_cargo bloqueaba todo INSERT para cargos de cocina y barra.
 -- Ahora: cocina crea solo con estacion = 'cocina'; barra no crea; nadie borra;
 -- los cargos restringidos solo modifican stock_actual.
+
+-- Cocina con permisos completos menos la sección de usuarios
+-- (APLICADO como "cocina_permisos_completos_menos_usuarios"):
+-- costos y recetas para cocina; productos solo de su estación;
+-- admin ve la lista de usuarios; master y admin asignan cargos.
