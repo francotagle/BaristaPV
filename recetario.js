@@ -761,6 +761,36 @@ function puedeEditarCarta() {
     );
 }
 
+// Ej: "Recetario Cocina Barista", "Recetario Barra Babilonia"
+function etiquetaRecetario() {
+
+    const bar = barActual() === "babilonia" ? "Babilonia" : "Barista";
+
+    const estacion = estacionDelCargo();
+
+    const nombreEstacion = estacion === "cocina"
+        ? "Cocina "
+        : estacion === "barra"
+            ? "Barra "
+            : "";
+
+    return "Recetario " + nombreEstacion + bar;
+}
+
+// Actualiza el título del recetario según la estación y el bar
+function actualizarTituloRecetario() {
+
+    const titulo = document.querySelector("#recetario-overlay h2");
+
+    if (titulo) {
+
+        titulo.textContent = etiquetaRecetario();
+    }
+}
+
+document.addEventListener("cargo-listo", actualizarTituloRecetario);
+
+
 function marcaCarta() {
 
     if (barActual() === "babilonia") {
@@ -769,7 +799,7 @@ function marcaCarta() {
             logo: "imagen/LogoBabilonia.png",
             alt: "Babilonia",
             nombre: "BABILONIA",
-            cabecera: "RECETARIO BABILONIA",
+            cabecera: etiquetaRecetario().toUpperCase(),
             sub: "Coctelería Babilonia",
             filtro: "brightness(2.4) saturate(1.15)"
         };
@@ -779,7 +809,7 @@ function marcaCarta() {
         logo: "imagen/BaristaLogo.png",
         alt: "El Barista Caffè",
         nombre: "EL BARISTA CAFFÈ",
-        cabecera: "RECETARIO BARISTA",
+        cabecera: etiquetaRecetario().toUpperCase(),
         sub: "Coctelería Barista",
         filtro: ""
     };
