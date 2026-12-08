@@ -22,3 +22,11 @@ create policy "perfiles asignar cargo" on public.perfiles
     (es_master() or public.rol_actual() = 'admin')
     and (rol is null or rol in ('admin', 'cocina', 'barra', 'cocina_babilonia', 'barra_babilonia'))
   );
+
+-- Permitir crear categorías (APLICADO como "permitir_crear_categorias").
+-- Sin esta política, ningún cargo podía insertar categorías: la política
+-- restrictiva "solo su bar" sigue limitando en qué bar se crea cada una.
+create policy "autenticados pueden crear categorias" on public.categorias
+  for insert
+  to authenticated
+  with check (true);
