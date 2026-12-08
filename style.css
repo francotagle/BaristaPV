@@ -5376,3 +5376,10 @@ td.cambio-antiguo {
 
     color: white;
 }
+
+/* Cocina crea productos solo en su estación: el selector no se muestra */
+body.cargo-restringido label[for="producto-estacion"],
+body.cargo-restringido #producto-estacion {
+
+    display: none;
+}

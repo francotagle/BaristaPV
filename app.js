@@ -260,6 +260,16 @@ function esRestringido() {
 }
 
 
+// Solo cocina puede crear productos (siempre en su estación)
+function puedeCrearProductos() {
+
+    return (
+        rolUsuario === "cocina" ||
+        rolUsuario === "cocina_babilonia"
+    );
+}
+
+
 // Estación del cargo: "cocina" o "barra" (null si no es restringido)
 function estacionDelCargo() {
 
@@ -746,10 +756,14 @@ function aplicarPermisos() {
 
     const ocultar = [
         "btn-enviar-reporte",
-        "btn-nuevo-producto",
         "detalle-desactivar-btn",
         "detalle-prioridad-btn"
     ];
+
+    if (!puedeCrearProductos()) {
+
+        ocultar.push("btn-nuevo-producto");
+    }
 
     ocultar.forEach(function(id) {
 
@@ -1145,7 +1159,7 @@ if (productoForm) {
                     "producto-codigo"
                 ).value.trim();
 
-            if (esRestringido()) {
+            if (esRestringido() && (id || !puedeCrearProductos())) {
 
                 if (!id) {
 
@@ -1241,7 +1255,10 @@ if (productoForm) {
 
                 codigo_barras: codigo || null,
 
-                estacion: estacion || null,
+                estacion:
+                    esRestringido()
+                        ? estacionDelCargo()
+                        : (estacion || null),
 
                 activo: true
             };
