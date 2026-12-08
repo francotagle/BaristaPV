@@ -1909,18 +1909,28 @@ async function cargarPrioridad() {
     `;
 
 
-    const { data, error } =
-        await supabaseClient
+    let consultaPrioridad =
+        supabaseClient
             .from("productos")
             .select(`
                 id,
                 nombre,
                 stock_actual,
-                stock_minimo
+                stock_minimo,
+                estacion
             `)
             .eq("activo", true)
-            .eq("prioridad", true)
-            .order("nombre");
+            .eq("prioridad", true);
+
+    // Cocina y barra solo ven sus prioritarios
+    if (filtroEstacionLectura()) {
+
+        consultaPrioridad =
+            consultaPrioridad.eq("estacion", filtroEstacionLectura());
+    }
+
+    const { data, error } =
+        await consultaPrioridad.order("nombre");
 
 
     if (error) {
